@@ -1,52 +1,69 @@
-# <img src="https://freesvg.org/img/ftpackage-games.png" width="30" height="30"/> EpicJulius <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Epic_Games_logo.svg/662px-Epic_Games_logo.svg.png" width="30" height="30"/>
+# <img src="https://freesvg.org/img/ftpackage-games.png" width="30" height="30"/> EpicJulius
 
-How about be notified about new free games at epic store?
-:robot: So start using EpicJulius Bot.
+How about being notified about new free games on the Epic Games Store?
+:robot: EpicJulius watches the Epic store and posts the free games to your server.
 
 ![executing](/imgs/executing.gif)
 
-:tada: Add this bot to your server:
-
-> https://discord.com/oauth2/authorize?client_id=747636000083279873&scope=bot&permissions=8
+Built with **discord.js v14**.
 
 ## :fast_forward: Commands
 
-These are the available commands:
+Prefix: `$`
 
-> \$help - Get all the available commands
-> \$speak - The bot speak something
-> \$ping - Ping of the bot
-> \$free - Show free games | Can use: '\$free now' to show the free games of the week and '\$free next' to show the free games of the next week.
+> `$help` - Get all the available commands
+> `$speak` - The bot says something
+> `$ping` - Bot latency
+> `$free` - Show free games. You can use `$free now` (free this week) or `$free next` (free next week).
+
+> Create a channel called **`julius`** in your server to receive new free games automatically.
 
 ## :floppy_disk: Requirements
 
-<img src="https://miro.medium.com/max/2800/1*y5YLuOKO5XM7MOzve6XsDQ.png" width="300" height="150">
+- **Node.js 18+**
 
-:arrow_forward: I used:
+## :arrow_down_small: Setup
 
-- **NPM** to install some packages.
+1. Clone the repository and install the dependencies:
 
-### :arrow_down_small: Downloads
+   ```sh
+   npm install
+   ```
 
-Some downloads to use this repository:
+2. Create a `.env` file from the example and fill it in:
 
-- npm install --save discord.js
-- npm install dotenv --save
-- npm install node-fetch --save
-- npm install --save google-translate-open-api
-- npm install --save express
+   ```sh
+   cp .env.example .env
+   ```
 
-#### :v: Want to change something?
+   ```env
+   TOKEN=your_bot_token_here
+   PORT=3333
+   ```
 
-- Make a fork
-- Create an application here [discord application](https://discord.com/developers/applications)
-- Go to: 'Bot' and accept it is a Bot
-- Configure your Bot(public or not)
-- Go to: 'General Information', copy your Client ID and click here: [permission calculator](https://discordapi.com/permissions.html#8)
-- At 'OAUTH Url Generator', put your client id at 'Client ID' and copy the Link or use it to add the bot to your server
-- Host the bot somewhere, I use repl.it
-- And I am using: [uptime bot](https://uptimerobot.com/) to notify when the bot is down
+   The token comes from the [Discord Developer Portal](https://discord.com/developers/applications).
+   Keep it secret.
 
-OBS.: Don't forget to create a file called '.env' and write 'TOKEN=yourTokenHere' in it and 'PORT=3333'. The Token has to be secret, so take care about it.
+3. In the Developer Portal, under **Bot → Privileged Gateway Intents**, enable
+   **Server Members Intent** and **Message Content Intent** (the bot needs them
+   to read commands and greet new members).
 
-**Enjoy it :wink:**
+4. Run the bot:
+
+   ```sh
+   npm start
+   ```
+
+## :globe_with_meridians: Adding the bot to a server
+
+Create your application in the portal, copy its **Client ID**, and open:
+
+```
+https://discord.com/oauth2/authorize?client_id=INSERT_CLIENT_ID_HERE&scope=bot&permissions=8
+```
+
+## :information_source: Notes
+
+- The bot exposes a small HTTP endpoint (`/`) used as a keep-alive ping. Every
+  request also triggers a check for new free games — handy if you host it on a
+  free platform and ping it with an uptime service.

@@ -1,135 +1,128 @@
-const Discord = require("discord.js");
-const fetch = require("node-fetch");
+const { EmbedBuilder } = require('discord.js');
 
-const urlEpicFreeGames = "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions";
+const urlEpicFreeGames =
+  'https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions';
 
+// Busca os jogos grátis e devolve como string (para comparar se mudou).
 module.exports.getGamesStringify = async () => {
-  let someFreeGamesComing = 'ERROR'
-  await fetch(urlEpicFreeGames)
-        .then(response => response.json())
-        .then((data) => {
-            someFreeGamesComing = data.data.Catalog.searchStore.elements;
-            someFreeGamesComing = JSON.stringify(someFreeGamesComing)
-        });
-  return someFreeGamesComing;
-}
+  try {
+    const response = await fetch(urlEpicFreeGames);
+    const data = await response.json();
+    return JSON.stringify(data.data.Catalog.searchStore.elements);
+  } catch {
+    return 'ERROR';
+  }
+};
 
 module.exports.run = async (client, message, args) => {
-    let initialMessageSuccess = "What would be better than a free game?";
-    let initialMessageError = "The API is updating...";
-    let messagesThatWillSend = [];
-    messagesThatWillSend.push(initialMessageSuccess);
-    
-    let free_flag = 'all';
-    if(args.length>1){
-        await message.channel.send("> Error: Too many argments.");
-        return;
-    }else if(args.length===1){
-        if(args[0]==='all' || args[0]==='now' || args[0]==='next'){
-            free_flag = args[0];
-        }else{
-            await message.channel.send("> Error: Incorrect argument.");
-            return;
-        }
+  const initialMessageSuccess = 'What would be better than a free game?';
+  const initialMessageError = 'The API is updating...';
+  const messagesThatWillSend = [initialMessageSuccess];
+
+  let freeFlag = 'all';
+  if (args.length > 1) {
+    await message.channel.send('> Error: Too many arguments.');
+    return;
+  } else if (args.length === 1) {
+    if (args[0] === 'all' || args[0] === 'now' || args[0] === 'next') {
+      freeFlag = args[0];
+    } else {
+      await message.channel.send('> Error: Incorrect argument.');
+      return;
+    }
+  }
+
+  let freeGames = [];
+  try {
+    const response = await fetch(urlEpicFreeGames);
+    const data = await response.json();
+    freeGames = data.data.Catalog.searchStore.elements;
+  } catch {
+    await message.channel.send(initialMessageError);
+    return;
+  }
+
+  for (const game of freeGames) {
+    let startDate;
+    let endDate;
+
+    if (game.promotions !== null) {
+      if (game.promotions.promotionalOffers.length !== 0) {
+        startDate = new Date(game.promotions.promotionalOffers[0].promotionalOffers[0].startDate);
+        endDate = new Date(game.promotions.promotionalOffers[0].promotionalOffers[0].endDate);
+      } else if (game.promotions.upcomingPromotionalOffers.length !== 0) {
+        startDate = new Date(game.promotions.upcomingPromotionalOffers[0].promotionalOffers[0].startDate);
+        endDate = new Date(game.promotions.upcomingPromotionalOffers[0].promotionalOffers[0].endDate);
+      }
     }
 
-    let someFreeGamesComing = [];
-    await fetch(urlEpicFreeGames)
-        .then(response => response.json())
-        .then((data) => {
-            someFreeGamesComing = data.data.Catalog.searchStore.elements;
-        });
+    // Sem datas válidas -> jogo provavelmente não está mais grátis.
+    if (!startDate || !endDate) continue;
 
-    for(let i=0; i<someFreeGamesComing.length; i++){
-        let startDate = 'undefined';
-        let endDate = 'undefined';
+    const dateNow = new Date();
+    if (dateNow < startDate && freeFlag === 'now') continue;
+    if (dateNow > startDate && freeFlag === 'next') continue;
 
-        if(someFreeGamesComing[i].promotions!==null){
-            if(someFreeGamesComing[i].promotions.promotionalOffers.length!==0){
-                startDate = new Date(someFreeGamesComing[i].promotions.promotionalOffers[0].promotionalOffers[0].startDate)
-                endDate = new Date(someFreeGamesComing[i].promotions.promotionalOffers[0].promotionalOffers[0].endDate)
-            }else if(someFreeGamesComing[i].promotions.upcomingPromotionalOffers.length!==0){
-                startDate = new Date(someFreeGamesComing[i].promotions.upcomingPromotionalOffers[0].promotionalOffers[0].startDate)
-                endDate = new Date(someFreeGamesComing[i].promotions.upcomingPromotionalOffers[0].promotionalOffers[0].endDate)
-            }
-        }
+    let originalPrice = game.price?.totalPrice?.fmtPrice?.originalPrice ?? 'N/A';
+    let discountPrice = game.price?.totalPrice?.fmtPrice?.discountPrice ?? 'N/A';
+    if (originalPrice === '0') originalPrice = 'FREE';
+    if (discountPrice === '0') discountPrice = 'FREE';
 
-        let willSend = true;
-        let dateNow = new Date()
-        if(dateNow<startDate && free_flag==='now'){
-            willSend = false;
-        }else if(dateNow>startDate && free_flag==='next'){
-            willSend = false;
-        }
+    const fmt = (d) => `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+    const formatStartDate = fmt(startDate);
+    const formatEndDate = fmt(endDate);
+    const formatGameArriveDate = game.effectiveDate
+      ? fmt(new Date(game.effectiveDate))
+      : formatStartDate;
 
-        if(startDate.toString()==='undefined' || endDate.toString()==='undefined'){
-          willSend = false;
-          console.log('ERROR:\n >> Problem with startDate, maybe the game \''+someFreeGamesComing[i].title+'\' is no more free.\n')
-        }
-
-        if(willSend){
-            let originalPrice = someFreeGamesComing[i].price.totalPrice.fmtPrice.originalPrice
-            let discountPrice = someFreeGamesComing[i].price.totalPrice.fmtPrice.discountPrice
-            let gameArriveDate = new Date(someFreeGamesComing[i].effectiveDate)
-
-            if(originalPrice==='0')
-                originalPrice='FREE'
-            if(discountPrice==='0')
-                discountPrice='FREE'
-
-            let formatStartDate = 'ERROR'
-            let formatEndDate = 'ERROR'
-            let formatGameArriveDate = 'ERROR'
-            try{
-              formatStartDate = startDate.getDate()+'/'+(startDate.getMonth()+1)+'/'+startDate.getFullYear()
-              formatEndDate = endDate.getDate()+'/'+(endDate.getMonth()+1)+'/'+endDate.getFullYear()
-              formatGameArriveDate = gameArriveDate.getDate()+'/'+(gameArriveDate.getMonth()+1)+'/'+gameArriveDate.getFullYear()
-              if(gameArriveDate.getYear()>startDate.getYear()){
-                formatGameArriveDate = formatStartDate
-              }
-            }catch(err){
-              console.log('Something went wrong: \n >>'+ err)
-            }
-
-            let thumbnailImage = '', gameImage = ''
-            let urlImagesVector = someFreeGamesComing[i].keyImages
-            for(let i=0; i<urlImagesVector.length; i++){
-                if(urlImagesVector[i].type==='OfferImageTall')
-                    gameImage=urlImagesVector[i].url;
-                else if(urlImagesVector[i].type==='OfferImageWide')
-                    thumbnailImage=urlImagesVector[i].url;
-                else{
-                  gameImage = urlImagesVector[i].url;
-                  thumbnailImage = urlImagesVector[i].url;
-                }
-            }
-
-            const embedFreeGame = new Discord.MessageEmbed()
-                .setColor('#0099ff')
-                .setTitle(someFreeGamesComing[i].title)
-                .setURL('https://www.epicgames.com/store/pt-BR/product/'+someFreeGamesComing[i].productSlug)
-                .setAuthor('Epic Julius', 'https://cdn.pixabay.com/photo/2020/05/08/10/10/symbol-5145011_960_720.png')
-                .setDescription(someFreeGamesComing[i].description)
-                .setThumbnail(encodeURI(thumbnailImage))
-                .addFields(
-                    { name: 'Start Date', value: formatStartDate, inline: true },
-                    { name: 'End Date', value: formatEndDate, inline: true },
-                    { name: '\u200b', value: '\u200b', inline: true},
-                    { name: 'Original Price:', value: originalPrice, inline: true },
-                    { name: 'Discount Price:', value: discountPrice, inline: true },
-                )
-                .setImage(encodeURI(gameImage))
-                .setTimestamp()
-                .setFooter('Game Arrived/Arrive in Epic Games: '+ formatGameArriveDate);
-            messagesThatWillSend.push(embedFreeGame);
-        }
+    let thumbnailImage = '';
+    let gameImage = '';
+    for (const img of game.keyImages || []) {
+      if (img.type === 'OfferImageTall') gameImage = img.url;
+      else if (img.type === 'OfferImageWide') thumbnailImage = img.url;
+      else {
+        gameImage = gameImage || img.url;
+        thumbnailImage = thumbnailImage || img.url;
+      }
     }
 
-    if(messagesThatWillSend.length==1){
-        await message.channel.send(initialMessageError);
-        return;
+    const embedFreeGame = new EmbedBuilder()
+      .setColor('#0099ff')
+      .setTitle(game.title || 'Free game')
+      .setAuthor({
+        name: 'Epic Julius',
+        iconURL: 'https://cdn.pixabay.com/photo/2020/05/08/10/10/symbol-5145011_960_720.png',
+      })
+      .addFields(
+        { name: 'Start Date', value: formatStartDate, inline: true },
+        { name: 'End Date', value: formatEndDate, inline: true },
+        { name: '​', value: '​', inline: true },
+        { name: 'Original Price:', value: String(originalPrice), inline: true },
+        { name: 'Discount Price:', value: String(discountPrice), inline: true }
+      )
+      .setTimestamp()
+      .setFooter({ text: 'Game arrived/arrives in Epic Games: ' + formatGameArriveDate });
+
+    if (game.description) embedFreeGame.setDescription(game.description);
+    if (game.productSlug) {
+      embedFreeGame.setURL('https://www.epicgames.com/store/pt-BR/product/' + game.productSlug);
     }
-    for(let i=0; i<messagesThatWillSend.length; i++){
-        await message.channel.send(messagesThatWillSend[i]);
+    if (thumbnailImage) embedFreeGame.setThumbnail(encodeURI(thumbnailImage));
+    if (gameImage) embedFreeGame.setImage(encodeURI(gameImage));
+
+    messagesThatWillSend.push(embedFreeGame);
+  }
+
+  if (messagesThatWillSend.length === 1) {
+    await message.channel.send(initialMessageError);
+    return;
+  }
+
+  for (const msg of messagesThatWillSend) {
+    if (typeof msg === 'string') {
+      await message.channel.send(msg);
+    } else {
+      await message.channel.send({ embeds: [msg] });
     }
+  }
 };

@@ -1,5 +1,3 @@
-const Discord = require("discord.js");
-const translate = require('google-translate-open-api').default; //Translator
 
 // Some speeches
 const phrases = [
@@ -48,17 +46,5 @@ const phrases = [
 //Send a speech
 module.exports.run = async (client, message, args) => {
     const somethingToSay = phrases[Math.floor(Math.random() * phrases.length)];
-
-    //Translate to english
-    if(message.guild.region!=='brazil'){
-      const result = await translate(somethingToSay, {
-        tld: "pt",
-        to: "en",
-      });
-      const translatedData = result.data[0];
-      await message.channel.send("> "+translatedData);
-      return;
-    }
-    //Send the message
-    await message.channel.send("> "+somethingToSay);
+    await message.channel.send("> " + somethingToSay);
 };

@@ -64,6 +64,10 @@ Qualquer arquivo `.mp3`, `.ogg`, `.wav`, `.m4a`, `.opus`, `.flac` ou `.webm` na 
   - Linux: `pipx install yt-dlp` (ou baixe o binário do GitHub)
 - O **ffmpeg** já vem pelo `npm install` (pacote `ffmpeg-static`). Para usar o do sistema, preencha `FFMPEG_PATH`.
 
+Para o YouTube, o yt-dlp precisa de um runtime de JavaScript. O Node que o bot já usa serve: crie o arquivo de
+configuração do yt-dlp com a linha `--js-runtimes node` (no Windows, em `%APPDATA%\yt-dlp\config.txt`; no Linux, em
+`~/.config/yt-dlp/config`).
+
 O `/play` aceita links de qualquer site que o yt-dlp abre (SoundCloud, YouTube, Bandcamp, links diretos de áudio...).
 Quando recebe um nome, busca no YouTube; para buscar no SoundCloud, use `MUSIC_SEARCH=scsearch`. Mantenha o yt-dlp
 atualizado (`yt-dlp -U`), porque os sites mudam com frequência. Respeite os termos de uso dos sites que você usar.
@@ -115,11 +119,8 @@ mensagens (para o `/clear`), conectar e falar em canais de voz.
 ## :cloud: Hospedagem 24/7
 
 O bot precisa ficar ligado o tempo todo (ele mantém uma conexão aberta com o Discord), então hospedagens que
-"dormem" sem acesso não servem bem. Opções gratuitas:
-
-- **Oracle Cloud Always Free:** uma máquina virtual de graça, sem prazo. É a melhor opção grátis, mas exige cartão
-  no cadastro e configurar um Linux (instalar Node, yt-dlp e rodar com `pm2` ou `systemd`).
-- **Um computador ou Raspberry Pi em casa**, ligado o tempo todo.
+"dormem" sem acesso não servem. A melhor opção grátis hoje é a **Oracle Cloud Always Free**: o passo a passo completo,
+com as limitações do plano e outras opções gratuitas, está em **[docs/deploy-oracle.md](docs/deploy-oracle.md)**.
 
 Se a hospedagem exigir uma porta aberta, preencha `PORT` e o bot responde em `/health`.
 

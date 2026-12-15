@@ -1,0 +1,40 @@
+[
+  {
+    "id": 3001,
+    "title": "Jogo Steam (Steam) Giveaway",
+    "worth": "$19.99",
+    "thumbnail": "https://www.gamerpower.com/offers/1/a.jpg",
+    "image": "https://www.gamerpower.com/offers/1b/a.jpg",
+    "description": "Grátis por tempo limitado.",
+    "open_giveaway_url": "https://www.gamerpower.com/open/jogo-steam",
+    "published_date": "2026-12-12 10:00:00",
+    "type": "Game",
+    "platforms": "PC, Steam",
+    "end_date": "2026-12-20 23:59:00",
+    "status": "Active"
+  },
+  {
+    "id": 3002,
+    "title": "Jogo GOG Giveaway",
+    "worth": "N/A",
+    "platforms": "PC, GOG",
+    "end_date": "N/A",
+    "published_date": "2026-12-13 08:00:00",
+    "status": "Active",
+    "gamerpower_url": "https://www.gamerpower.com/jogo-gog"
+  },
+  {
+    "id": 3003,
+    "title": "Expirado Giveaway",
+    "platforms": "PC, Steam",
+    "end_date": "2026-12-01 00:00:00",
+    "status": "Active"
+  },
+  {
+    "id": 3004,
+    "title": "Só Epic Giveaway",
+    "platforms": "PC, Epic Games Store",
+    "end_date": "N/A",
+    "status": "Active"
+  }
+]

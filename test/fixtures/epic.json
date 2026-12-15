@@ -1,0 +1,75 @@
+{
+  "data": {
+    "Catalog": {
+      "searchStore": {
+        "elements": [
+          {
+            "id": "jogo-agora",
+            "title": "Jogo Grátis Agora",
+            "description": "Um jogo legal.",
+            "offerMappings": [{ "pageSlug": "jogo-gratis-agora" }],
+            "keyImages": [
+              { "type": "OfferImageWide", "url": "https://cdn.example.com/wide image.jpg" },
+              { "type": "Thumbnail", "url": "https://cdn.example.com/thumb.jpg" }
+            ],
+            "price": { "totalPrice": { "fmtPrice": { "originalPrice": "R$ 59,99", "discountPrice": "0" } } },
+            "promotions": {
+              "promotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    {
+                      "startDate": "2026-12-10T16:00:00.000Z",
+                      "endDate": "2026-12-17T16:00:00.000Z",
+                      "discountSetting": { "discountPercentage": 0 }
+                    }
+                  ]
+                }
+              ],
+              "upcomingPromotionalOffers": []
+            }
+          },
+          {
+            "id": "jogo-proximo",
+            "title": "Próximo Jogo",
+            "productSlug": "proximo-jogo/home",
+            "keyImages": [],
+            "promotions": {
+              "promotionalOffers": [],
+              "upcomingPromotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    {
+                      "startDate": "2026-12-17T16:00:00.000Z",
+                      "endDate": "2026-12-24T16:00:00.000Z",
+                      "discountSetting": { "discountPercentage": 0 }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "so-desconto",
+            "title": "Só Desconto",
+            "promotions": {
+              "promotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    {
+                      "startDate": "2026-12-10T16:00:00.000Z",
+                      "endDate": "2026-12-17T16:00:00.000Z",
+                      "discountSetting": { "discountPercentage": 50 }
+                    }
+                  ]
+                }
+              ],
+              "upcomingPromotionalOffers": []
+            }
+          },
+          { "id": "misterio", "title": "Mystery Game 3", "promotions": null },
+          { "id": "sem-promo", "title": "Sem Promoção", "promotions": null }
+        ]
+      }
+    }
+  }
+}

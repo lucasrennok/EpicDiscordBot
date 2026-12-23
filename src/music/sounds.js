@@ -5,7 +5,7 @@ const path = require('node:path');
 const EXTENSOES = new Set(['.mp3', '.ogg', '.wav', '.m4a', '.opus', '.flac', '.webm']);
 
 function listarEfeitos(pasta) {
-  let arquivos = [];
+  let arquivos;
   try {
     arquivos = fs.readdirSync(pasta);
   } catch {
